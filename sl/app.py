@@ -1,8 +1,8 @@
 # !streamlit run app.py --server.headless true
 
+import pickle
 from pathlib import Path
 
-import joblib
 import pandas as pd
 import streamlit as st
 
@@ -21,9 +21,11 @@ LIKERT_OPTIONS = {
 
 @st.cache_resource
 def load_artifacts():
-    model = joblib.load(MODEL_DIR / "svc_model.pkl")
-    label_encoder = joblib.load(MODEL_DIR / "label_encoder.pkl")
-    questions = joblib.load(MODEL_DIR / "questions.pkl")
+    artifacts = []
+    for name in ("svc_model", "label_encoder", "questions"):
+        with open(MODEL_DIR / f"{name}.pkl", "rb") as f:
+            artifacts.append(pickle.load(f))
+    model, label_encoder, questions = artifacts
     return model, label_encoder, questions
 
 

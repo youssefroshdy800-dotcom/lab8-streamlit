@@ -1,10 +1,14 @@
+import pickle
+from pathlib import Path
+
 import pandas as pd
 from sklearn.preprocessing import LabelEncoder
 from sklearn.svm import SVC
 from sklearn.model_selection import train_test_split
-import joblib
 
-df = pd.read_csv('16P.csv', encoding='latin1')
+HERE = Path(__file__).resolve().parent
+
+df = pd.read_csv(HERE / '16P.csv', encoding='latin1')
 df = df.drop('Response Id', axis=1).drop_duplicates().reset_index(drop=True)
 
 y = df.pop("Personality")
@@ -22,10 +26,10 @@ sv = SVC(C=1, gamma=0.01, kernel='rbf')
 sv.fit(x_train,y_train)
 
 
-sv.score(x_train,y_train)
-sv.score(x_test,y_test)
+print("Train accuracy:", sv.score(x_train, y_train))
+print("Test accuracy:", sv.score(x_test, y_test))
 
-
-joblib.dump(sv, 'svc_model.pkl')
-joblib.dump(le, 'label_encoder.pkl')
-joblib.dump(questions, 'questions.pkl')
+for name, obj in [("svc_model", sv), ("label_encoder", le), ("questions", questions)]:
+    with open(HERE / f"{name}.pkl", "wb") as f:
+        pickle.dump(obj, f)
+print("Saved pickle files in", HERE)
